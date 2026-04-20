@@ -15,7 +15,8 @@ function tryInject() {
 
   if (video && container) {
     injected = true;
-    render(<Content video={video} iconWrapper={iconWrapper} />, container);
+    const videoId = new URLSearchParams(window.location.search).get('v') || window.location.href;
+    render(<Content key={videoId} video={video} iconWrapper={iconWrapper} />, container);
   }
 }
 
