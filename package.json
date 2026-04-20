@@ -1,11 +1,11 @@
 {
   "name": "lingua-lens",
-  "version": "1.8.1",
-  "description": "Add your own subtitles almost anywhere you want such as Disney, Netflix, YouTube and many more!",
+  "version": "0.1.0",
+  "description": "Learn languages on YouTube — auto-fetches subtitles so you can follow along, slow down, and study while you watch.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gignupg/Movie-Subtitles-Chrome-Extension"
+    "url": "https://github.com/linuscodingagent/LinguaLens"
   },
   "scripts": {
     "build": "node utils/build.js",
