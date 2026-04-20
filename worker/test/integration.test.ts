@@ -1,5 +1,5 @@
 import { SELF, env } from 'cloudflare:test';
-import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { _test } from '../src/translate';
 
 const VALID_ORIGIN = 'chrome-extension://test-extension-id';
@@ -18,7 +18,6 @@ afterEach(() => {
 });
 
 function mockAiSuccess(payload: unknown) {
-  (env as any).AI = { run: vi.fn().mockResolvedValue({ response: JSON.stringify(payload) }) };
   _test.ai = { run: vi.fn().mockResolvedValue({ response: JSON.stringify(payload) }) };
 }
 

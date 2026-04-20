@@ -5,6 +5,10 @@ import { checkRateLimit } from './rateLimit';
 import { isBudgetExhausted, addTokensUsed } from './budget';
 import type { Env } from './index';
 
+// Test-only override for the AI binding. Workers AI has no local Miniflare
+// simulator in @cloudflare/vitest-pool-workers@0.4.x, and mutations to the
+// `env` object from `cloudflare:test` do not propagate into SELF.fetch — so
+// integration tests inject a fake here instead.
 export const _test: { ai: { run: (...args: unknown[]) => Promise<unknown> } | null } = { ai: null };
 
 export async function handleTranslate(request: Request, env: Env): Promise<Response> {
