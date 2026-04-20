@@ -111,6 +111,12 @@ var options = {
   },
   plugins: [
     new webpack.ProgressPlugin(),
+    new webpack.DefinePlugin({
+      __WORKER_URL__: JSON.stringify(
+        process.env.WORKER_URL || 'https://lingua-lens-worker-staging.example.workers.dev'
+      ),
+      __CACHE_SCHEMA_VERSION__: JSON.stringify(process.env.CACHE_SCHEMA_VERSION || 'v1'),
+    }),
     // clean the build folder
     new CleanWebpackPlugin({
       verbose: true,

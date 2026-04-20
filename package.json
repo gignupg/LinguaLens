@@ -37,6 +37,7 @@
     "@babel/preset-react": "^7.12.13",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^12.1.5",
+    "@types/babel__traverse": "7.18.5",
     "@types/material-ui": "^0.21.8",
     "babel-eslint": "^10.1.0",
     "babel-jest": "^29.7.0",

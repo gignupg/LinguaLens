@@ -14,7 +14,7 @@
     "128": "lingua-lens-128.png"
   },
   "permissions": ["storage", "activeTab", "webRequest"],
-  "host_permissions": ["https://www.youtube.com/*"],
+  "host_permissions": ["https://www.youtube.com/*", "https://*.workers.dev/*"],
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
