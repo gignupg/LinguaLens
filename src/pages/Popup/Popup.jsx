@@ -1,136 +1,66 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
 import Header from './Header';
-import SubtitleSettings from './SubtitleSettings/index';
-import GeneralSection from './GeneralSection';
-import Shortcuts from './Shortcuts';
-import NoVideoDetected from './NoVideoDetected';
+import { styled } from '@material-ui/core/styles';
 
-// For consistency across websites with different global styles
-const msTheme = createMuiTheme({
-  palette: {
-    primary: {
-      main: '#ba000d',
-    },
-    secondary: {
-      main: '#ff5722',
-    },
-  },
-  overrides: {
-    MuiButton: {
-      root: {
-        fontSize: '14px !important',
-      },
-      containedPrimary: {
-        backgroundColor: '#ba000d !important',
-      },
-    },
-    MuiButtonBase: {
-      root: {
-        color: '#000000',
-      },
-    },
-    MuiInputBase: {
-      input: {
-        fontSize: '16px',
-        border: 'none !important',
-      },
-    },
-    MuiContainer: {
-      root: {
-        paddingLeft: '16px !important',
-        paddingRight: '16px !important',
-      },
-    },
-    MuiSvgIcon: {
-      root: {
-        fontSize: '24px !important',
-      },
-    },
-    MuiTypography: {
-      body1: {
-        fontSize: '16px !important',
-      },
-    },
-    MuiSwitch: {
-      input: {
-        position: 'absolute !important',
-      },
-    },
-  },
+const theme = createMuiTheme({
+  palette: { primary: { main: '#64d2c8' } },
 });
 
-const Popup = ({
-  popup,
-  setMenu,
-  previouslyDetected,
-  sitesWithSubtitles,
-  thisSite,
-}) => {
-  const [displayShortcuts, setDisplayShortcuts] = useState(false);
-  const [videoDetected, setVideoDetected] = useState(previouslyDetected);
-  const [activating, setActivating] = useState(true);
+const Body = styled('div')({
+  padding: '16px',
+  fontFamily: 'sans-serif',
+  fontSize: '14px',
+  color: '#333',
+  minWidth: '280px',
+});
 
-  if (popup && activating) {
-    setActivating(false);
-    // Send a message to the content script to display the subtitles
-    chrome.tabs.query({ currentWindow: true, active: true }, function (tab) {
-      // Send a new message every 500 milliseconds until the popup closes or a video is detected
-      const intervalId = setInterval(() => {
-        chrome.tabs.sendMessage(
-          tab[0].id,
-          { activation: true },
-          function (response) {
-            // Display an error if no video can be detected
-            if (response && !videoDetected) {
-              setVideoDetected(true);
+const StatusRow = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  marginTop: '8px',
+});
 
-              const thisSite = tab[0].url
-                .replace(/^.*\/\//, '')
-                .replace(/\/.*/, '');
+const Dot = styled('span')(({ active }) => ({
+  width: '8px',
+  height: '8px',
+  borderRadius: '50%',
+  backgroundColor: active === 'true' ? '#4caf50' : '#bbb',
+  flexShrink: 0,
+}));
 
-              sitesWithSubtitles.push(thisSite);
+const HelpText = styled('p')({
+  marginTop: '14px',
+  color: '#666',
+  fontSize: '12px',
+  lineHeight: 1.5,
+});
 
-              chrome.storage.sync.set(
-                {
-                  sitesWithSubtitles: sitesWithSubtitles,
-                },
-                function () {
-                  clearInterval(intervalId);
-                }
-              );
-            } else {
-              clearInterval(intervalId);
-            }
-          }
-        );
-      }, 500);
+export default function Popup({ popup }) {
+  const [onYouTube, setOnYouTube] = useState(false);
+
+  useEffect(() => {
+    if (!popup) return;
+    chrome.tabs.query({ currentWindow: true, active: true }, (tabs) => {
+      const url = tabs[0]?.url || '';
+      setOnYouTube(url.includes('youtube.com/watch'));
     });
-  }
+  }, []);
 
   return (
-    <ThemeProvider theme={msTheme}>
-      {displayShortcuts ? (
-        <Shortcuts
-          setDisplayShortcuts={setDisplayShortcuts}
-          thisSite={thisSite}
-        />
-      ) : (
-        <>
-          <Header popup={popup} />
-          {popup && !videoDetected ? (
-            <NoVideoDetected />
-          ) : (
-            <SubtitleSettings popup={popup} setMenu={setMenu} />
-          )}
-          <GeneralSection
-            setDisplayShortcuts={setDisplayShortcuts}
-            popup={popup}
-          />
-        </>
-      )}
+    <ThemeProvider theme={theme}>
+      <Header />
+      <Body>
+        <StatusRow>
+          <Dot active={String(onYouTube)} />
+          <span>{onYouTube ? 'Active on this YouTube video' : 'Not on a YouTube watch page'}</span>
+        </StatusRow>
+        <HelpText>
+          LinguaLens auto-loads subtitles when you open a YouTube video.
+          Press <strong>C</strong> to toggle subtitles · <strong>Q/W</strong> to slow down / speed up.
+        </HelpText>
+      </Body>
     </ThemeProvider>
   );
-};
-
-export default Popup;
+}
