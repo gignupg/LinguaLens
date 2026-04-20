@@ -44,9 +44,16 @@ export async function fetchYouTubeTranscript() {
   const text = await response.text();
   if (!text) throw new Error('Empty transcript response');
 
-  return captionUrl.includes('fmt=json3')
+  const subs = captionUrl.includes('fmt=json3')
     ? parseJson3Transcript(text)
     : parseTranscriptXml(text);
+
+  let languageCode = 'en';
+  try {
+    languageCode = new URL(captionUrl).searchParams.get('lang') || 'en';
+  } catch {}
+
+  return { subs, languageCode };
 }
 
 async function getCaptionUrl(videoId) {

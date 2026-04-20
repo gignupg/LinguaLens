@@ -7,6 +7,9 @@ import timeUpdate from './timeUpdate';
 import synchronize from './synchronize';
 import Button from '@material-ui/core/Button';
 import Grid from '@material-ui/core/Grid';
+import { TranslationClient } from '../translation/translationClient';
+import { TranslationCache } from '../translation/translationCache';
+import TokenizedSubtitle from '../translation/TokenizedSubtitle';
 
 const subtitles = {
   color: {
@@ -77,7 +80,7 @@ const SubtitleArea = styled('div')({
   margin: 0,
 });
 
-export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, disney, editRef, initialSubs, transcriptError }) {
+export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, disney, editRef, initialSubs, transcriptError, videoId, sourceLang, targetLang }) {
   const [forcedPause, setForcedPause] = useState(false);
   const subsRef = useRef([{ text: subtitles.text.default }]);
   const [subs, setSubs] = useState(subsRef.current);
@@ -153,6 +156,31 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
     }
 
   }, [pos, silenceIndicator, subs, subsEnabled]);
+
+  const translationClientRef = useRef(null);
+  useEffect(() => {
+    if (!videoId || !targetLang) return;
+    translationClientRef.current = new TranslationClient({
+      cache: new TranslationCache({ schemaVersion: __CACHE_SCHEMA_VERSION__ }),
+      workerUrl: __WORKER_URL__,
+      sourceLang,
+      targetLang,
+      videoId,
+    });
+  }, [videoId, sourceLang, targetLang]);
+
+  // Sentence-mode pre-fetch on caption change.
+  useEffect(() => {
+    const client = translationClientRef.current;
+    if (!client || !subs || subs.length <= 1) return;
+    const current = subs[pos];
+    if (!current || !current.text) return;
+    const radius = 4;
+    const start = Math.max(0, pos - radius);
+    const end = Math.min(subs.length, pos + radius + 1);
+    const captionWindow = subs.slice(start, end).map((s, i) => ({ idx: start + i, text: s.text }));
+    client.prefetchSentence({ captionWindow, captionIdx: pos });
+  }, [pos, subs]);
 
   useEffect(() => {
     prepareTimeUpdate();
@@ -365,13 +393,31 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
             )}
             <SubtitleArea>
               <SubtitleText
-                dangerouslySetInnerHTML={{ __html: infoDialog ? infoDialog : subs[pos].text }}
                 className={classes.root}
                 style={{
                   userSelect: editMode ? 'text' : 'none',
                   color: subtitleColor,
                 }}
-              ></SubtitleText>
+              >
+                {infoDialog ? (
+                  <span dangerouslySetInnerHTML={{ __html: infoDialog }} />
+                ) : translationClientRef.current && subs[pos] && subs[pos].text && subs[pos].start !== undefined ? (
+                  <TokenizedSubtitle
+                    caption={subs[pos]}
+                    captionIdx={pos}
+                    captionWindow={(() => {
+                      const radius = 4;
+                      const start = Math.max(0, pos - radius);
+                      const end = Math.min(subs.length, pos + radius + 1);
+                      return subs.slice(start, end).map((s, i) => ({ idx: start + i, text: s.text }));
+                    })()}
+                    sourceLang={sourceLang}
+                    translationClient={translationClientRef.current}
+                  />
+                ) : (
+                  <span dangerouslySetInnerHTML={{ __html: subs[pos].text }} />
+                )}
+              </SubtitleText>
               {subs[pos].music && (
                 <Grid
                   container

@@ -3,26 +3,52 @@ import { render } from 'react-dom';
 import Subtitles from './subtitles/Subtitles';
 import { fetchYouTubeTranscript } from './youtube/transcriptFetcher';
 
+function extractVideoId() {
+  try {
+    const u = new URL(window.location.href);
+    return u.searchParams.get('v') || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 export default function Content({ video, iconWrapper }) {
   const subsEnabledRef = useRef(true);
   const [subsEnabled, setSubsEnabled] = useState(true);
   const [speedDisplay, setSpeedDisplay] = useState(false);
+  const [iconVisible, setIconVisible] = useState(true);
   const [initialSubs, setInitialSubs] = useState(null);
   const [transcriptError, setTranscriptError] = useState(null);
+  const [sourceLang, setSourceLang] = useState('en');
+  const [targetLang, setTargetLang] = useState('en');
+  const [videoId] = useState(extractVideoId());
   const speedRef = useRef(0);
   const editRef = useRef(false);
 
-  // Auto-fetch transcript on mount
   useEffect(() => {
     fetchYouTubeTranscript()
-      .then((subs) => setInitialSubs(subs))
+      .then(({ subs, languageCode }) => {
+        setInitialSubs(subs);
+        if (languageCode) setSourceLang(languageCode);
+      })
       .catch((err) => {
         console.warn('[LinguaLens] Transcript fetch failed:', err.message);
         setTranscriptError(err.message);
       });
   }, []);
 
-  // Render icon into YouTube player controls
+  useEffect(() => {
+    chrome.storage.sync.get(
+      { targetLang: navigator.language?.split('-')[0] || 'en' },
+      (s) => setTargetLang(s.targetLang),
+    );
+    const onChange = (changes) => {
+      if (changes.targetLang?.newValue) setTargetLang(changes.targetLang.newValue);
+    };
+    chrome.storage.onChanged.addListener(onChange);
+    return () => chrome.storage.onChanged.removeListener(onChange);
+  }, []);
+
   useEffect(() => {
     if (!iconWrapper) return;
 
@@ -41,7 +67,6 @@ export default function Content({ video, iconWrapper }) {
     );
   }, [subsEnabled]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     document.addEventListener('keydown', (event) => {
       const tag = event.target.nodeName;
@@ -82,6 +107,9 @@ export default function Content({ video, iconWrapper }) {
       editRef={editRef}
       netflix={false}
       disney={false}
+      videoId={videoId}
+      sourceLang={sourceLang}
+      targetLang={targetLang}
     />
   );
 }
