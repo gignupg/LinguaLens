@@ -94,11 +94,11 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
 
   // Show transcript fetch error in the subtitle area
   useEffect(() => {
-    if (transcriptError && !subs) {
+    if (transcriptError) {
       setInfoDialog('No captions available for this video');
       setSubtitleColor(subtitles.color.error);
     }
-  }, [transcriptError, subs]);
+  }, [transcriptError]);
 
   const [musicHover, setMusicHover] = useState(false);
   const [silenceIndicator, setSilenceIndicator] = useState(false);
