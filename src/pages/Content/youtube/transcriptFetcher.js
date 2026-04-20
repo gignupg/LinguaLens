@@ -2,15 +2,14 @@
  * Fetches and parses the YouTube transcript for the currently loaded video.
  *
  * Content scripts run in an isolated world and cannot access page-level JS
- * variables like ytInitialPlayerResponse directly. We bridge this by injecting
- * a tiny <script> tag that runs in the main world and dispatches the data
- * back via a CustomEvent.
+ * globals directly. However, DOM is shared — we CAN read script tag text
+ * content and parse ytInitialPlayerResponse from it as JSON.
  *
  * Returns: Promise<Array<{start: number, end: number, text: string}>>
  * Throws if no captions are available.
  */
 export async function fetchYouTubeTranscript() {
-  const playerResponse = await getPlayerResponse();
+  const playerResponse = getPlayerResponse();
   if (!playerResponse) {
     throw new Error('ytInitialPlayerResponse not found on this page.');
   }
@@ -26,9 +25,7 @@ export async function fetchYouTubeTranscript() {
   const track =
     trackList.find((t) => t.languageCode === 'en') || trackList[0];
 
-  const baseUrl = track.baseUrl;
-
-  const response = await fetch(baseUrl + '&fmt=srv3');
+  const response = await fetch(track.baseUrl + '&fmt=srv3');
   if (!response.ok) {
     throw new Error(`Failed to fetch transcript: ${response.status}`);
   }
@@ -38,35 +35,60 @@ export async function fetchYouTubeTranscript() {
 }
 
 /**
- * Reads ytInitialPlayerResponse from the main world by injecting a script tag.
- * This is the standard pattern for content scripts to access page-level globals.
+ * Reads ytInitialPlayerResponse from the DOM's script tags.
+ * Reading script tag textContent is allowed from the isolated world.
+ * Uses brace-matching to correctly extract the full nested JSON object.
  */
 function getPlayerResponse() {
-  return new Promise((resolve) => {
-    const eventName = '__linguaLensPlayerResponse';
+  const scripts = document.querySelectorAll('script');
+  const marker = 'ytInitialPlayerResponse = ';
 
-    const handler = (e) => {
-      window.removeEventListener(eventName, handler);
-      resolve(e.detail || null);
-    };
-    window.addEventListener(eventName, handler);
+  for (const script of scripts) {
+    const text = script.textContent || '';
+    if (!text.includes('ytInitialPlayerResponse')) continue;
 
-    const script = document.createElement('script');
-    script.textContent = `
-      (function() {
-        var data = window.ytInitialPlayerResponse || null;
-        window.dispatchEvent(new CustomEvent('${eventName}', { detail: data }));
-      })();
-    `;
-    document.documentElement.appendChild(script);
-    script.remove();
+    const start = text.indexOf(marker);
+    if (start === -1) continue;
 
-    // Safety timeout: resolve null if event never fires
-    setTimeout(() => {
-      window.removeEventListener(eventName, handler);
-      resolve(null);
-    }, 3000);
-  });
+    const jsonStart = start + marker.length;
+    if (text[jsonStart] !== '{') continue;
+
+    const json = extractJson(text, jsonStart);
+    if (json) return json;
+  }
+  return null;
+}
+
+/**
+ * Extracts a complete JSON object from a string starting at `from`.
+ * Uses brace/bracket/string tracking to find the matching closing brace.
+ */
+function extractJson(text, from) {
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+
+    if (escape) { escape = false; continue; }
+    if (c === '\\' && inString) { escape = true; continue; }
+    if (c === '"') { inString = !inString; continue; }
+    if (inString) continue;
+
+    if (c === '{') depth++;
+    if (c === '}') {
+      depth--;
+      if (depth === 0) {
+        try {
+          return JSON.parse(text.substring(from, i + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
 }
 
 function parseTranscriptXml(xmlText) {
