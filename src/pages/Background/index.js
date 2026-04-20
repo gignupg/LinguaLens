@@ -38,6 +38,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     });
     return true;
   }
+  if (msg.type === 'TRANSLATE_FETCH') {
+    fetch(msg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: msg.body,
+    })
+      .then(async (res) => {
+        const text = await res.text();
+        sendResponse({ status: res.status, body: text });
+      })
+      .catch((err) => sendResponse({ status: 0, body: '', error: String(err) }));
+    return true;
+  }
   if (msg.link) {
     chrome.tabs.create({ active: true, url: msg.link });
   }

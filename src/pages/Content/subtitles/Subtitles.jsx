@@ -166,6 +166,28 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
       sourceLang,
       targetLang,
       videoId,
+      fetchImpl: (url, init = {}) =>
+        new Promise((resolve, reject) => {
+          chrome.runtime.sendMessage(
+            { type: 'TRANSLATE_FETCH', url, body: init.body },
+            (resp) => {
+              if (chrome.runtime.lastError || !resp) {
+                reject(new Error(chrome.runtime.lastError?.message || 'no response'));
+                return;
+              }
+              if (resp.error) {
+                reject(new Error(resp.error));
+                return;
+              }
+              resolve({
+                ok: resp.status >= 200 && resp.status < 300,
+                status: resp.status,
+                json: async () => JSON.parse(resp.body),
+                text: async () => resp.body,
+              });
+            }
+          );
+        }),
     });
   }, [videoId, sourceLang, targetLang]);
 
