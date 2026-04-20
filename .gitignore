@@ -23,3 +23,8 @@ secrets.*.js
 
 # personal
 CLAUDE.md
+
+# agent tool artifacts
+.playwright-cli
+.playwright-mcp
+.playwright
