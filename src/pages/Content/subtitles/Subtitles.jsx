@@ -92,6 +92,14 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
     }
   }, [initialSubs]);
 
+  // Show transcript fetch error in the subtitle area
+  useEffect(() => {
+    if (transcriptError && !subs) {
+      setInfoDialog('No captions available for this video');
+      setSubtitleColor(subtitles.color.error);
+    }
+  }, [transcriptError, subs]);
+
   const [musicHover, setMusicHover] = useState(false);
   const [silenceIndicator, setSilenceIndicator] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -293,12 +301,7 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
     );
   }
 
-  let statusText;
-  let statusColor;
-  if (transcriptError && !subs) {
-    statusText = 'No captions available for this video';
-    statusColor = 'error';
-  }
+
 
   video.ontimeupdate = prepareTimeUpdate;
 
