@@ -1,10 +1,16 @@
 /**
  * Fetches and parses the YouTube transcript for the currently loaded video.
+ *
+ * Content scripts run in an isolated world and cannot access page-level JS
+ * variables like ytInitialPlayerResponse directly. We bridge this by injecting
+ * a tiny <script> tag that runs in the main world and dispatches the data
+ * back via a CustomEvent.
+ *
  * Returns: Promise<Array<{start: number, end: number, text: string}>>
  * Throws if no captions are available.
  */
 export async function fetchYouTubeTranscript() {
-  const playerResponse = getPlayerResponse();
+  const playerResponse = await getPlayerResponse();
   if (!playerResponse) {
     throw new Error('ytInitialPlayerResponse not found on this page.');
   }
@@ -31,25 +37,36 @@ export async function fetchYouTubeTranscript() {
   return parseTranscriptXml(xmlText);
 }
 
+/**
+ * Reads ytInitialPlayerResponse from the main world by injecting a script tag.
+ * This is the standard pattern for content scripts to access page-level globals.
+ */
 function getPlayerResponse() {
-  if (window.ytInitialPlayerResponse) {
-    return window.ytInitialPlayerResponse;
-  }
+  return new Promise((resolve) => {
+    const eventName = '__linguaLensPlayerResponse';
 
-  // Fallback: read from script tag (for SPA navigation)
-  const scripts = document.querySelectorAll('script');
-  for (const script of scripts) {
-    const text = script.textContent || '';
-    const match = text.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});/s);
-    if (match) {
-      try {
-        return JSON.parse(match[1]);
-      } catch {
-        // continue
-      }
-    }
-  }
-  return null;
+    const handler = (e) => {
+      window.removeEventListener(eventName, handler);
+      resolve(e.detail || null);
+    };
+    window.addEventListener(eventName, handler);
+
+    const script = document.createElement('script');
+    script.textContent = `
+      (function() {
+        var data = window.ytInitialPlayerResponse || null;
+        window.dispatchEvent(new CustomEvent('${eventName}', { detail: data }));
+      })();
+    `;
+    document.documentElement.appendChild(script);
+    script.remove();
+
+    // Safety timeout: resolve null if event never fires
+    setTimeout(() => {
+      window.removeEventListener(eventName, handler);
+      resolve(null);
+    }, 3000);
+  });
 }
 
 function parseTranscriptXml(xmlText) {
