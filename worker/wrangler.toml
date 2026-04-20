@@ -1,0 +1,35 @@
+name = "lingua-lens-worker"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "TRANSLATION_CACHE"
+id = "PLACEHOLDER_BIND_IN_STEP_6"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "PLACEHOLDER_BIND_IN_STEP_6"
+
+[[kv_namespaces]]
+binding = "BUDGET"
+id = "PLACEHOLDER_BIND_IN_STEP_6"
+
+[vars]
+MODEL_BINDING = "@cf/google/gemma-4-26b-a4b-it"
+PROMPT_VERSION = "v1"
+RATE_LIMIT_PER_MIN = "60"
+DAILY_TOKEN_BUDGET = "5000000"
+ALLOWED_ORIGINS = ""
+
+[env.staging]
+name = "lingua-lens-worker-staging"
+[env.staging.vars]
+MODEL_BINDING = "@cf/google/gemma-4-26b-a4b-it"
+PROMPT_VERSION = "v1"
+RATE_LIMIT_PER_MIN = "60"
+DAILY_TOKEN_BUDGET = "1000000"
+ALLOWED_ORIGINS = ""
