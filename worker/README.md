@@ -28,3 +28,8 @@ npm run deploy     # production
 
 Set `ALLOWED_ORIGINS` per environment to the extension's origin, e.g.:
 `chrome-extension://<your-extension-id>`.
+
+## Golden-set quality
+
+Last run: 2026-04-21 → 10/10 passed. See `test/golden/translations.json`.
+Target: ≥90% before production deploy. Populate more cases (target: 30+) as usage reveals weaknesses.

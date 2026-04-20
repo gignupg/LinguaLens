@@ -52,8 +52,11 @@ export async function handleTranslate(request: Request, env: Env): Promise<Respo
         { role: 'user', content: user },
       ],
       response_format: { type: 'json_object' },
-    } as never)) as { response?: string };
-    raw = aiRes.response ?? '';
+    } as never)) as {
+      response?: string;
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    raw = aiRes.response ?? aiRes.choices?.[0]?.message?.content ?? '';
   } catch (err) {
     console.error('AI call failed', err);
     return json({ error: 'upstream_failed' }, 502);
@@ -63,6 +66,7 @@ export async function handleTranslate(request: Request, env: Env): Promise<Respo
   try {
     parsedResp = JSON.parse(raw);
   } catch {
+    console.error('AI raw response not JSON:', JSON.stringify(raw).slice(0, 800));
     return json({ error: 'upstream_bad_json' }, 502);
   }
 
