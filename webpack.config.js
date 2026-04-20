@@ -139,65 +139,10 @@ var options = {
     }),
     new CopyWebpackPlugin({
       patterns: [
-        {
-          from: 'src/assets/img/movie-subtitles-16.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
-      ],
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: 'src/assets/img/movie-subtitles-19.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
-      ],
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: 'src/assets/img/movie-subtitles-24.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
-      ],
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: 'src/assets/img/movie-subtitles-38.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
-      ],
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: 'src/assets/img/movie-subtitles-48.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
-      ],
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: 'src/assets/img/movie-subtitles-128.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
-      ],
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: 'src/assets/img/icons8-settings-32.png',
-          to: path.join(__dirname, 'build'),
-          force: true,
-        },
+        { from: 'src/assets/img/lingua-lens-16.png', to: path.join(__dirname, 'build'), force: true },
+        { from: 'src/assets/img/lingua-lens-24.png', to: path.join(__dirname, 'build'), force: true },
+        { from: 'src/assets/img/lingua-lens-48.png', to: path.join(__dirname, 'build'), force: true },
+        { from: 'src/assets/img/lingua-lens-128.png', to: path.join(__dirname, 'build'), force: true },
       ],
     }),
     new HtmlWebpackPlugin({
