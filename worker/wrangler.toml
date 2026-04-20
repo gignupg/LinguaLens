@@ -8,15 +8,15 @@ binding = "AI"
 
 [[kv_namespaces]]
 binding = "TRANSLATION_CACHE"
-id = "PLACEHOLDER_BIND_IN_STEP_6"
+id = "2912af42b25740eead89a04bbb02c4e6"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "PLACEHOLDER_BIND_IN_STEP_6"
+id = "f45076d92eb14b25a9365a889d398ca1"
 
 [[kv_namespaces]]
 binding = "BUDGET"
-id = "PLACEHOLDER_BIND_IN_STEP_6"
+id = "e523fd4cd94a418a8421951a2f068b9f"
 
 [vars]
 MODEL_BINDING = "@cf/google/gemma-4-26b-a4b-it"
@@ -27,6 +27,22 @@ ALLOWED_ORIGINS = ""
 
 [env.staging]
 name = "lingua-lens-worker-staging"
+
+[env.staging.ai]
+binding = "AI"
+
+[[env.staging.kv_namespaces]]
+binding = "TRANSLATION_CACHE"
+id = "3b35c69f3737470e8005920cec1b5665"
+
+[[env.staging.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "8ec5937a92834a3f8278678952855633"
+
+[[env.staging.kv_namespaces]]
+binding = "BUDGET"
+id = "dd689883dcde4cec839eb2c2b0f06aa3"
+
 [env.staging.vars]
 MODEL_BINDING = "@cf/google/gemma-4-26b-a4b-it"
 PROMPT_VERSION = "v1"
