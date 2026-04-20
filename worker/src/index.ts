@@ -41,6 +41,9 @@ export default {
     }
 
     if (url.pathname === '/translate' && request.method === 'POST') {
+      if (!origin || !allowed.includes(origin)) {
+        return new Response('Forbidden', { status: 403 });
+      }
       const res = await handleTranslate(request, env);
       for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
       return res;

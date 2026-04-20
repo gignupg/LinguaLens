@@ -1,16 +1,11 @@
-import { SELF, env } from 'cloudflare:test';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SELF } from 'cloudflare:test';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { _test } from '../src/translate';
 
+// Env vars (ALLOWED_ORIGINS, RATE_LIMIT_PER_MIN, etc.) are set in
+// worker/wrangler.test.toml — mutations via `env` from cloudflare:test do
+// not propagate to SELF.fetch in @cloudflare/vitest-pool-workers@0.4.x.
 const VALID_ORIGIN = 'chrome-extension://test-extension-id';
-
-beforeAll(() => {
-  env.ALLOWED_ORIGINS = VALID_ORIGIN;
-  env.RATE_LIMIT_PER_MIN = '60';
-  env.DAILY_TOKEN_BUDGET = '1000000';
-  env.MODEL_BINDING = '@cf/google/gemma-4-26b-a4b-it';
-  env.PROMPT_VERSION = 'v1';
-});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -47,6 +42,15 @@ describe('POST /translate', () => {
     expect(res.status).toBe(403);
   });
 
+  it('rejects missing origin on POST with 403', async () => {
+    const res = await SELF.fetch('https://example.com/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validBody()),
+    });
+    expect(res.status).toBe(403);
+  });
+
   it('rejects malformed JSON with 400', async () => {
     const res = await SELF.fetch('https://example.com/translate', {
       method: 'POST',
@@ -73,6 +77,7 @@ describe('POST /translate', () => {
       body: JSON.stringify(validBody()),
     });
     expect(res.status).toBe(200);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe(VALID_ORIGIN);
     const json = (await res.json()) as any;
     expect(json.translation).toBe('Ufer');
     expect(json.model).toBe('@cf/google/gemma-4-26b-a4b-it');
