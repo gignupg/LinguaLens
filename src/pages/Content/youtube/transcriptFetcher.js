@@ -2,22 +2,36 @@
  * Fetches the YouTube transcript by reusing the authenticated timedtext URL
  * that the YouTube player generates (which includes the required `pot` token).
  *
- * The background script intercepts YouTube's own timedtext request via
- * chrome.webRequest.onBeforeRequest and stores the URL keyed by videoId.
- * We retrieve that URL here and fetch the transcript from it.
- *
- * Returns: Promise<Array<{start: number, end: number, text: string}>>
- * Throws if no captions are available or the URL cannot be captured.
+ * Strategy:
+ *   - A module-level listener collects `CAPTION_URL_READY` pushes from the
+ *     background as soon as the content script is injected, so we never miss
+ *     a URL that arrives before the React tree mounts.
+ *   - `fetchYouTubeTranscript` first asks the background (which persists
+ *     captured URLs in chrome.storage.session, surviving SW suspension). If
+ *     nothing is stored yet, it awaits a push — up to MAX_WAIT_MS so pre-roll
+ *     ads still resolve cleanly.
  */
 
-const MAX_RETRIES = 12;
-const RETRY_DELAY_MS = 500;
+const MAX_WAIT_MS = 90000;
+
+const pushedUrls = new Map();
+const waiters = new Map();
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg?.type !== 'CAPTION_URL_READY' || !msg.videoId || !msg.url) return;
+  pushedUrls.set(msg.videoId, msg.url);
+  const pending = waiters.get(msg.videoId);
+  if (pending) {
+    waiters.delete(msg.videoId);
+    pending.forEach((resolve) => resolve(msg.url));
+  }
+});
 
 export async function fetchYouTubeTranscript() {
   const videoId = new URLSearchParams(window.location.search).get('v');
   if (!videoId) throw new Error('No video ID found in URL');
 
-  const captionUrl = await waitForCaptionUrl(videoId);
+  const captionUrl = await getCaptionUrl(videoId);
   if (!captionUrl) {
     throw new Error('No caption URL captured — YouTube player may not have loaded captions');
   }
@@ -30,21 +44,41 @@ export async function fetchYouTubeTranscript() {
   const text = await response.text();
   if (!text) throw new Error('Empty transcript response');
 
-  if (captionUrl.includes('fmt=json3')) {
-    return parseJson3Transcript(text);
-  }
-  return parseTranscriptXml(text);
+  return captionUrl.includes('fmt=json3')
+    ? parseJson3Transcript(text)
+    : parseTranscriptXml(text);
 }
 
-async function waitForCaptionUrl(videoId) {
-  for (let i = 0; i < MAX_RETRIES; i++) {
-    try {
-      const { url } = await chrome.runtime.sendMessage({ type: 'GET_CAPTION_URL', videoId });
-      if (url) return url;
-    } catch (e) {}
-    await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
-  }
-  return null;
+async function getCaptionUrl(videoId) {
+  if (pushedUrls.has(videoId)) return pushedUrls.get(videoId);
+
+  try {
+    const { url } = await chrome.runtime.sendMessage({ type: 'GET_CAPTION_URL', videoId });
+    if (url) return url;
+  } catch (e) {}
+
+  return new Promise((resolve) => {
+    const existing = waiters.get(videoId) || [];
+    let settled = false;
+
+    const settle = (value) => {
+      if (settled) return;
+      settled = true;
+      const list = waiters.get(videoId);
+      if (list) {
+        const next = list.filter((r) => r !== wrapped);
+        if (next.length) waiters.set(videoId, next);
+        else waiters.delete(videoId);
+      }
+      resolve(value);
+    };
+
+    const wrapped = (url) => settle(url);
+    existing.push(wrapped);
+    waiters.set(videoId, existing);
+
+    setTimeout(() => settle(null), MAX_WAIT_MS);
+  });
 }
 
 function parseJson3Transcript(jsonText) {
