@@ -77,11 +77,21 @@ const SubtitleArea = styled('div')({
   margin: 0,
 });
 
-function Subtitles({ video, subsEnabled, speedDisplay, netflix, disney, editRef }) {
+export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, disney, editRef, initialSubs, transcriptError }) {
   const [forcedPause, setForcedPause] = useState(false);
   const subsRef = useRef([{ text: subtitles.text.default }]);
   const [subs, setSubs] = useState(subsRef.current);
   const [pos, setPos] = useState(0);
+
+  // Load auto-fetched transcript when provided
+  useEffect(() => {
+    if (initialSubs && initialSubs.length > 0) {
+      subsRef.current = initialSubs;
+      setSubs(initialSubs);
+      setPos(0);
+    }
+  }, [initialSubs]);
+
   const [musicHover, setMusicHover] = useState(false);
   const [silenceIndicator, setSilenceIndicator] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -283,6 +293,13 @@ function Subtitles({ video, subsEnabled, speedDisplay, netflix, disney, editRef 
     );
   }
 
+  let statusText;
+  let statusColor;
+  if (transcriptError && !subs) {
+    statusText = 'No captions available for this video';
+    statusColor = 'error';
+  }
+
   video.ontimeupdate = prepareTimeUpdate;
 
   function prepareTimeUpdate() {
@@ -402,5 +419,3 @@ function Subtitles({ video, subsEnabled, speedDisplay, netflix, disney, editRef 
     </Draggable>
   );
 }
-
-export default Subtitles;
