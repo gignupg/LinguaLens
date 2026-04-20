@@ -1,6 +1,7 @@
 {
   "name": "LinguaLens",
   "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApJ8LlurfbnjYpGlbgacmER4cpshPCDjLSYA8u/tQQGFhI663tvKiPkzO3dCZJF22IOUyae3uvJn/WfiY1FjygDLRx+QqzfMv4mx8RkbniP1CjBBnCAFQ7F/V+EspK/RozNNHugmt+tqOGy6A5WrK3DJaN1YMcBQxgTlVZUbcLZ1Z9Gk3s02QTi7wPq1wKHdjsiv5vjaciT7zSzcRI5zkEW3ADpUwIME5ycaOVFe7ytHfMjpQA1pMag9jRp01OtyRv8pV07q9lRZ6t+yK5Sfif+6YPDVSsrH5lAH4AsDn36Vl4bN0bkTIf1zDPNTaf2Jn6nXc7PLhqQTPOOcVuoSCGQIDAQAB",
   "description": "Learn languages on YouTube — auto-fetches subtitles so you can follow along, slow down, and study while you watch.",
   "manifest_version": 3,
   "background": { "service_worker": "background.bundle.js" },
