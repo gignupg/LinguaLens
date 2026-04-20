@@ -29,3 +29,6 @@ CLAUDE.md
 .playwright-cli
 .playwright-mcp
 .playwright
+
+# cloudflare wrangler local state
+worker/.wrangler/
