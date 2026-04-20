@@ -80,6 +80,9 @@ describe('TranslationClient', () => {
     };
     const a = client.translate(req);
     const b = client.translate(req);
+    // Flush microtasks so both translate() calls reach fetchImpl (cache
+    // lookup is async via IndexedDB).
+    while (!resolveFetch) await new Promise((r) => setTimeout(r, 0));
     resolveFetch();
     const [ra, rb] = await Promise.all([a, b]);
     expect(ra.translation).toBe('Ufer');
