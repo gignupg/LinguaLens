@@ -1,0 +1,156 @@
+[
+  {
+    "name": "bank_river_context",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-1",
+    "captionWindow": [
+      { "idx": 0, "text": "He walked along the river." },
+      { "idx": 1, "text": "He sat on the bank." },
+      { "idx": 2, "text": "The water was freezing." }
+    ],
+    "hoveredCaptionIdx": 1,
+    "hoveredSpan": { "startChar": 14, "endChar": 18 },
+    "mode": "word",
+    "acceptableContains": ["Ufer"],
+    "unacceptable": ["Bank"]
+  },
+  {
+    "name": "bank_financial_context",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-2",
+    "captionWindow": [
+      { "idx": 0, "text": "I need to deposit a check." },
+      { "idx": 1, "text": "I went to the bank." },
+      { "idx": 2, "text": "The teller was helpful." }
+    ],
+    "hoveredCaptionIdx": 1,
+    "hoveredSpan": { "startChar": 15, "endChar": 19 },
+    "mode": "word",
+    "acceptableContains": ["Bank"],
+    "unacceptable": ["Ufer"]
+  },
+  {
+    "name": "kick_the_bucket_idiom",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-3",
+    "captionWindow": [
+      { "idx": 0, "text": "He was ninety years old." },
+      { "idx": 1, "text": "Last week he kicked the bucket." },
+      { "idx": 2, "text": "The funeral is on Friday." }
+    ],
+    "hoveredCaptionIdx": 1,
+    "hoveredSpan": { "startChar": 13, "endChar": 31 },
+    "mode": "phrase",
+    "acceptableContains": ["gestorben", "Löffel", "abgekratzt"],
+    "unacceptable": ["Eimer getreten"]
+  },
+  {
+    "name": "lead_metal_context",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-4",
+    "captionWindow": [
+      { "idx": 0, "text": "The pipe was made of lead." },
+      { "idx": 1, "text": "It was heavy and soft." }
+    ],
+    "hoveredCaptionIdx": 0,
+    "hoveredSpan": { "startChar": 21, "endChar": 25 },
+    "mode": "word",
+    "acceptableContains": ["Blei"],
+    "unacceptable": ["Führung", "führt"]
+  },
+  {
+    "name": "lead_verb_context",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-5",
+    "captionWindow": [
+      { "idx": 0, "text": "She will lead the meeting today." },
+      { "idx": 1, "text": "Everyone respects her decisions." }
+    ],
+    "hoveredCaptionIdx": 0,
+    "hoveredSpan": { "startChar": 9, "endChar": 13 },
+    "mode": "word",
+    "acceptableContains": ["leit", "führ"],
+    "unacceptable": ["Blei"]
+  },
+  {
+    "name": "bat_animal_context",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-6",
+    "captionWindow": [
+      { "idx": 0, "text": "A bat flew out of the cave." },
+      { "idx": 1, "text": "Its wings were silent." }
+    ],
+    "hoveredCaptionIdx": 0,
+    "hoveredSpan": { "startChar": 2, "endChar": 5 },
+    "mode": "word",
+    "acceptableContains": ["Fledermaus"],
+    "unacceptable": ["Schläger"]
+  },
+  {
+    "name": "bat_sports_context",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-7",
+    "captionWindow": [
+      { "idx": 0, "text": "He swung the bat at the ball." },
+      { "idx": 1, "text": "It was a home run." }
+    ],
+    "hoveredCaptionIdx": 0,
+    "hoveredSpan": { "startChar": 13, "endChar": 16 },
+    "mode": "word",
+    "acceptableContains": ["Schläger"],
+    "unacceptable": ["Fledermaus"]
+  },
+  {
+    "name": "break_a_leg_idiom",
+    "sourceLang": "en",
+    "targetLang": "de",
+    "videoId": "golden-8",
+    "captionWindow": [
+      { "idx": 0, "text": "She was about to go on stage." },
+      { "idx": 1, "text": "Break a leg!" },
+      { "idx": 2, "text": "The crowd was waiting." }
+    ],
+    "hoveredCaptionIdx": 1,
+    "hoveredSpan": { "startChar": 0, "endChar": 12 },
+    "mode": "phrase",
+    "acceptableContains": ["Hals- und Beinbruch", "viel Glück", "Toi"],
+    "unacceptable": ["Brich ein Bein"]
+  },
+  {
+    "name": "spanish_ser_vs_estar",
+    "sourceLang": "es",
+    "targetLang": "en",
+    "videoId": "golden-9",
+    "captionWindow": [
+      { "idx": 0, "text": "Mi hermana es alta." },
+      { "idx": 1, "text": "Mide un metro setenta y cinco." }
+    ],
+    "hoveredCaptionIdx": 0,
+    "hoveredSpan": { "startChar": 11, "endChar": 13 },
+    "mode": "word",
+    "acceptableContains": ["is"],
+    "unacceptable": []
+  },
+  {
+    "name": "japanese_particle_context",
+    "sourceLang": "ja",
+    "targetLang": "en",
+    "videoId": "golden-10",
+    "captionWindow": [
+      { "idx": 0, "text": "学校に行きます。" },
+      { "idx": 1, "text": "毎朝早く起きます。" }
+    ],
+    "hoveredCaptionIdx": 0,
+    "hoveredSpan": { "startChar": 0, "endChar": 2 },
+    "mode": "word",
+    "acceptableContains": ["school"],
+    "unacceptable": []
+  }
+]
