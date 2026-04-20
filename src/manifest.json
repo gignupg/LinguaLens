@@ -1,30 +1,30 @@
 {
-  "name": "Movie Subtitles",
-  "version": "1.10.0",
-  "description": "Add your own subtitles almost anywhere you want such as Disney, Netflix, YouTube and many more!",
+  "name": "LinguaLens",
+  "version": "0.1.0",
+  "description": "Learn languages on YouTube — auto-fetches subtitles so you can follow along, slow down, and study while you watch.",
   "manifest_version": 3,
   "background": { "service_worker": "background.bundle.js" },
   "action": {
     "default_popup": "popup.html",
-    "default_icon": "movie-subtitles-38.png"
+    "default_icon": "lingua-lens-48.png"
   },
   "icons": {
-    "16": "movie-subtitles-16.png",
-    "48": "movie-subtitles-48.png",
-    "128": "movie-subtitles-128.png"
+    "16": "lingua-lens-16.png",
+    "48": "lingua-lens-48.png",
+    "128": "lingua-lens-128.png"
   },
   "permissions": ["storage", "activeTab"],
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": ["https://www.youtube.com/*"],
       "js": ["contentScript.bundle.js"],
-      "all_frames": true
+      "all_frames": false
     }
   ],
   "web_accessible_resources": [
     {
       "resources": ["*.png"],
-      "matches": ["<all_urls>"]
+      "matches": ["https://www.youtube.com/*"]
     }
   ]
 }
