@@ -178,6 +178,13 @@ export default function TokenizedSubtitle({
           translation={tooltipTranslation}
           errorMessage={tooltipError}
           anchor={tooltipAnchor}
+          onMouseEnter={() => {
+            if (hideTimerRef.current) {
+              clearTimeout(hideTimerRef.current);
+              hideTimerRef.current = null;
+            }
+          }}
+          onMouseLeave={handleLeave}
         />
       )}
     </>

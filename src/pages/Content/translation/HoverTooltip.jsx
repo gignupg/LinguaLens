@@ -53,7 +53,7 @@ const ErrorText = styled('div')({
   fontSize: '13px',
 });
 
-export default function HoverTooltip({ state, translation, errorMessage, anchor }) {
+export default function HoverTooltip({ state, translation, errorMessage, anchor, onMouseEnter, onMouseLeave }) {
   const [expanded, setExpanded] = useState(false);
   const canExpand = Boolean(translation?.explanation || translation?.senseNote);
 
@@ -91,5 +91,8 @@ export default function HoverTooltip({ state, translation, errorMessage, anchor 
     );
   }
 
-  return createPortal(<Card style={style}>{body}</Card>, document.body);
+  return createPortal(
+    <Card style={style} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>{body}</Card>,
+    document.body
+  );
 }
