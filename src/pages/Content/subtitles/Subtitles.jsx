@@ -160,6 +160,11 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
   const translationClientRef = useRef(null);
   useEffect(() => {
     if (!videoId || !targetLang) return;
+    // Warm the TCP+TLS connection to the worker before first hover so the
+    // initial translate request skips the ~100-300ms handshake cost.
+    try {
+      chrome.runtime.sendMessage({ type: 'TRANSLATE_PRECONNECT', url: __WORKER_URL__ });
+    } catch {}
     translationClientRef.current = new TranslationClient({
       cache: new TranslationCache({ schemaVersion: __CACHE_SCHEMA_VERSION__ }),
       workerUrl: __WORKER_URL__,
@@ -168,9 +173,11 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
       videoId,
       fetchImpl: (url, init = {}) =>
         new Promise((resolve, reject) => {
+          const tStart = performance.now();
           chrome.runtime.sendMessage(
             { type: 'TRANSLATE_FETCH', url, body: init.body },
             (resp) => {
+              const rttMs = performance.now() - tStart;
               if (chrome.runtime.lastError || !resp) {
                 reject(new Error(chrome.runtime.lastError?.message || 'no response'));
                 return;
@@ -179,6 +186,10 @@ export default function Subtitles({ video, subsEnabled, speedDisplay, netflix, d
                 reject(new Error(resp.error));
                 return;
               }
+              const st = resp.serverTiming || '';
+              console.log(
+                `[LinguaLens] translate rtt=${rttMs.toFixed(0)}ms sw_rtt=${resp.swRtt ?? '?'}ms status=${resp.status} | ${st}`
+              );
               resolve({
                 ok: resp.status >= 200 && resp.status < 300,
                 status: resp.status,

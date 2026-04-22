@@ -20,7 +20,7 @@ id = "e523fd4cd94a418a8421951a2f068b9f"
 
 [vars]
 MODEL_BINDING = "@cf/google/gemma-4-26b-a4b-it"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 RATE_LIMIT_PER_MIN = "60"
 DAILY_TOKEN_BUDGET = "5000000"
 ALLOWED_ORIGINS = "chrome-extension://hokjbeocaeboabjefdfbeedkkjmgdipp"
@@ -45,7 +45,7 @@ id = "dd689883dcde4cec839eb2c2b0f06aa3"
 
 [env.staging.vars]
 MODEL_BINDING = "@cf/google/gemma-4-26b-a4b-it"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 RATE_LIMIT_PER_MIN = "60"
 DAILY_TOKEN_BUDGET = "1000000"
 ALLOWED_ORIGINS = "chrome-extension://hokjbeocaeboabjefdfbeedkkjmgdipp,chrome-extension://golden-test"

@@ -81,7 +81,7 @@ describe('POST /translate', () => {
     const json = (await res.json()) as any;
     expect(json.translation).toBe('Ufer');
     expect(json.model).toBe('@cf/google/gemma-4-26b-a4b-it');
-    expect(json.promptVersion).toBe('v1');
+    expect(json.promptVersion).toBe('v2');
     expect(json.cached).toBe(false);
   });
 

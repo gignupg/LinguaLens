@@ -25,7 +25,7 @@ function corsHeaders(origin: string | null, allowed: string[]): Record<string, s
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
     const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
@@ -44,8 +44,9 @@ export default {
       if (!origin || !allowed.includes(origin)) {
         return new Response('Forbidden', { status: 403 });
       }
-      const res = await handleTranslate(request, env);
+      const res = await handleTranslate(request, env, ctx);
       for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+      res.headers.set('Access-Control-Expose-Headers', 'Server-Timing');
       return res;
     }
 

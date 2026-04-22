@@ -38,7 +38,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     });
     return true;
   }
+  if (msg.type === 'TRANSLATE_PRECONNECT') {
+    // Fire an OPTIONS preflight to warm the TCP+TLS connection in the SW's
+    // HTTP pool. Cloudflare caches the preflight per ACAO max-age (86400s),
+    // so the subsequent POST /translate skips the preflight too.
+    fetch(msg.url, {
+      method: 'OPTIONS',
+      headers: {
+        'Origin': chrome.runtime.getURL('').replace(/\/$/, ''),
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    }).catch(() => {});
+    sendResponse({ ok: true });
+    return false;
+  }
   if (msg.type === 'TRANSLATE_FETCH') {
+    const tSend = Date.now();
     fetch(msg.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -46,7 +62,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     })
       .then(async (res) => {
         const text = await res.text();
-        sendResponse({ status: res.status, body: text });
+        sendResponse({
+          status: res.status,
+          body: text,
+          serverTiming: res.headers.get('Server-Timing') || '',
+          swRtt: Date.now() - tSend,
+        });
       })
       .catch((err) => sendResponse({ status: 0, body: '', error: String(err) }));
     return true;

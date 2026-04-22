@@ -3,7 +3,7 @@ import { styled } from '@material-ui/core/styles';
 import { tokenize } from './tokenize';
 import HoverTooltip from './HoverTooltip';
 
-const HOVER_DWELL_MS = 200;
+const HOVER_DWELL_MS = 80;
 
 const WordSpan = styled('span')({
   cursor: 'pointer',
@@ -38,6 +38,7 @@ export default function TokenizedSubtitle({
   const [selection, setSelection] = useState(null);
 
   const dwellTimerRef = useRef(null);
+  const hideTimerRef = useRef(null);
   const activeRequestRef = useRef(0);
   const selectingRef = useRef(false);
 
@@ -47,11 +48,13 @@ export default function TokenizedSubtitle({
     setTooltipError(null);
     setSelection(null);
     if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     activeRequestRef.current++;
   }, [captionIdx]);
 
   const requestTranslation = async (span, mode, anchorEl) => {
     const reqId = ++activeRequestRef.current;
+    const tStart = performance.now();
     const rect = anchorEl.getBoundingClientRect();
     setTooltipAnchor({ x: rect.left + rect.width / 2, y: rect.top });
     setTooltipState('loading');
@@ -67,6 +70,10 @@ export default function TokenizedSubtitle({
       if (reqId !== activeRequestRef.current) return;
       setTooltipTranslation(result);
       setTooltipState('ready');
+      const elapsed = performance.now() - tStart;
+      console.log(
+        `[LinguaLens] hover→ready ${elapsed.toFixed(0)}ms cached=${!!result.cached} mode=${mode}`
+      );
     } catch (err) {
       if (reqId !== activeRequestRef.current) return;
       let msg = 'Translation unavailable';
@@ -79,6 +86,10 @@ export default function TokenizedSubtitle({
   const handleEnter = (tokenIdx, e) => {
     const token = tokens[tokenIdx];
     if (!token.isWord) return;
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
     if (selectingRef.current) {
       setSelection((prev) => {
         if (!prev) return { startCharIdx: token.startChar, endCharIdx: token.endChar };
@@ -102,8 +113,10 @@ export default function TokenizedSubtitle({
 
   const handleLeave = () => {
     if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     if (!selectingRef.current) {
-      setTimeout(() => {
+      hideTimerRef.current = setTimeout(() => {
+        hideTimerRef.current = null;
         setTooltipState('idle');
       }, 120);
     }

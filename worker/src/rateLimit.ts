@@ -1,10 +1,11 @@
 export type RateLimitResult =
-  | { allowed: true; remaining: number }
+  | { allowed: true; remaining: number; key: string; current: number }
   | { allowed: false; retryAfterSec: number };
 
 /**
- * Per-IP fixed-window rate limiter backed by KV.
- * Window: 1 minute. Counter key: rl:<ip>:<minuteEpoch>.
+ * Per-IP fixed-window rate limiter backed by KV. Window: 1 minute.
+ * Split into a read-only check and a write to keep the increment off the
+ * critical path (callers should bump via ctx.waitUntil).
  */
 export async function checkRateLimit(
   kv: KVNamespace,
@@ -23,7 +24,9 @@ export async function checkRateLimit(
     const retryAfterSec = Math.max(1, Math.ceil((nextWindowMs - nowMs) / 1000));
     return { allowed: false, retryAfterSec };
   }
+  return { allowed: true, remaining: perMinuteLimit - current - 1, key, current };
+}
 
+export async function bumpRateLimit(kv: KVNamespace, key: string, current: number): Promise<void> {
   await kv.put(key, String(current + 1), { expirationTtl: 90 });
-  return { allowed: true, remaining: perMinuteLimit - current - 1 };
 }
